@@ -12,7 +12,6 @@ function Navbar() {
         </Link>
 
         <div className="flex items-center gap-6">
-
           {user ? (
             <>
               <Link to="/catalog" className="hover:text-blue-600">
@@ -29,9 +28,7 @@ function Navbar() {
                 Dashboard
               </Link>
 
-              <span className="text-sm text-gray-600">
-                {user.name}
-              </span>
+              <span className="text-sm text-gray-600">{user.name}</span>
 
               <button
                 onClick={logout}
@@ -64,4 +61,3 @@ function Navbar() {
 }
 
 export default Navbar;
-
