@@ -62,6 +62,10 @@ frontend/dist/
 # Server logs
 backend/server.log
 backend/server.err
+backend/*.err
+backend/*.log
+frontend/*.err
+frontend/*.log
 
 # Tool/internal
 .context-bridge/

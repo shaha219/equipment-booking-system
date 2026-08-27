@@ -28,6 +28,11 @@ def dashboard(
             .filter(models.Booking.status == "active")
             .count()
         ),
+        "pending_bookings": (
+            db.query(models.Booking)
+            .filter(models.Booking.status == "pending")
+            .count()
+        ),
         "available_resources": (
             db.query(models.Resource)
             .filter(models.Resource.available.is_(True))
@@ -139,6 +144,92 @@ def get_all_bookings(
     ]
 
 
+@router.post(
+    "/bookings/{booking_id}/approve",
+    response_model=schemas.BookingApprovalResponse,
+)
+def approve_booking(
+    booking_id: int,
+    db: Session = Depends(get_db),
+    current_user=Depends(oauth2.get_current_user),
+):
+    oauth2.admin_only(current_user)
+
+    booking = (
+        db.query(models.Booking)
+        .filter(models.Booking.id == booking_id)
+        .first()
+    )
+
+    if booking is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Booking not found",
+        )
+
+    if booking.user_id == current_user.id:
+        raise HTTPException(
+            status_code=403,
+            detail="You cannot approve your own booking — another admin must review it",
+        )
+
+    if booking.status != "pending":
+        raise HTTPException(
+            status_code=400,
+            detail="Only pending bookings can be approved",
+        )
+
+    booking.status = "active"
+    db.commit()
+    db.refresh(booking)
+
+    return {
+        "message": "Booking approved successfully",
+        "booking_id": booking.id,
+        "new_status": booking.status,
+    }
+
+
+@router.post(
+    "/bookings/{booking_id}/reject",
+    response_model=schemas.BookingApprovalResponse,
+)
+def reject_booking(
+    booking_id: int,
+    db: Session = Depends(get_db),
+    current_user=Depends(oauth2.get_current_user),
+):
+    oauth2.admin_only(current_user)
+
+    booking = (
+        db.query(models.Booking)
+        .filter(models.Booking.id == booking_id)
+        .first()
+    )
+
+    if booking is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Booking not found",
+        )
+
+    if booking.status != "pending":
+        raise HTTPException(
+            status_code=400,
+            detail="Only pending bookings can be rejected",
+        )
+
+    booking.status = "rejected"
+    db.commit()
+    db.refresh(booking)
+
+    return {
+        "message": "Booking rejected successfully",
+        "booking_id": booking.id,
+        "new_status": booking.status,
+    }
+
+
 @router.patch(
     "/bookings/{booking_id}",
     response_model=schemas.BookingResponse,
@@ -164,7 +255,7 @@ def update_booking(
         )
 
     if data.status is not None:
-        valid_statuses = {"active", "cancelled", "completed"}
+        valid_statuses = {"active", "cancelled", "completed", "pending", "rejected"}
         if data.status not in valid_statuses:
             raise HTTPException(
                 status_code=400,

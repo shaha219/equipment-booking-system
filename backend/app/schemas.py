@@ -112,3 +112,9 @@ class BookingResponse(BaseModel):
 
 class BookingUpdate(BaseModel):
     status: str | None = None
+
+
+class BookingApprovalResponse(BaseModel):
+    message: str
+    booking_id: int
+    new_status: str

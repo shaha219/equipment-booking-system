@@ -74,7 +74,7 @@ class Booking(Base):
     status = Column(
         String(20),
         nullable=False,
-        default="active",
+        default="pending",
     )
     created_at = Column(
         DateTime(timezone=True),

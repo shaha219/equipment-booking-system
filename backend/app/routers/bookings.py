@@ -44,7 +44,7 @@ def rented_quantity(db, resource_id, start_date, end_date):
         )
         .filter(
             models.BookingItem.resource_id == resource_id,
-            models.Booking.status == "active",
+            models.Booking.status.in_(["active", "pending"]),
             models.Booking.start_date <= end_date,
             models.Booking.end_date >= start_date,
         )
@@ -141,7 +141,7 @@ def create_booking(
         end_date=data.end_date,
         start_time=data.start_time,
         end_time=data.end_time,
-        status="active",
+        status="pending",
     )
 
     db.add(booking)

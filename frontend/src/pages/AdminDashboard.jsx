@@ -137,6 +137,7 @@ function AdminDashboard() {
 
   function resetForm() {
     setEditingId(null);
+    
     setName("");
     setDescription("");
     setQuantity(1);
@@ -275,8 +276,36 @@ function AdminDashboard() {
   }
 
 
+  async function approveBooking(id) {
+    try {
+      await api.post(`/admin/bookings/${id}/approve`);
+      await loadData();
+    } catch (error) {
+      setError(
+        error.response?.data?.detail ||
+        "Could not approve booking."
+      );
+    }
+  }
+
+
+  async function rejectBooking(id) {
+    if (!window.confirm("Reject this booking?")) return;
+
+    try {
+      await api.post(`/admin/bookings/${id}/reject`);
+      await loadData();
+    } catch (error) {
+      setError(
+        error.response?.data?.detail ||
+        "Could not reject booking."
+      );
+    }
+  }
+
+
   return (
-    <main className="mx-auto max-w-6xl px-6 py-12">
+    <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
 
       <h1 className="mb-8 text-3xl font-bold">
         Admin Dashboard
@@ -285,7 +314,7 @@ function AdminDashboard() {
       <div className="mb-6 flex flex-wrap gap-2">
         <button
           onClick={() => setActiveTab("resources")}
-          className={`rounded-lg px-4 py-2 ${
+          className={`min-h-[44px] min-w-[44px] rounded-lg px-4 py-2 ${
             activeTab === "resources"
               ? "bg-blue-600 text-white"
               : "border"
@@ -295,7 +324,7 @@ function AdminDashboard() {
         </button>
         <button
           onClick={() => setActiveTab("categories")}
-          className={`rounded-lg px-4 py-2 ${
+          className={`min-h-[44px] min-w-[44px] rounded-lg px-4 py-2 ${
             activeTab === "categories"
               ? "bg-blue-600 text-white"
               : "border"
@@ -305,7 +334,7 @@ function AdminDashboard() {
         </button>
         <button
           onClick={() => setActiveTab("users")}
-          className={`rounded-lg px-4 py-2 ${
+          className={`min-h-[44px] min-w-[44px] rounded-lg px-4 py-2 ${
             activeTab === "users"
               ? "bg-blue-600 text-white"
               : "border"
@@ -315,7 +344,7 @@ function AdminDashboard() {
         </button>
         <button
           onClick={() => setActiveTab("bookings")}
-          className={`rounded-lg px-4 py-2 ${
+          className={`min-h-[44px] min-w-[44px] rounded-lg px-4 py-2 ${
             activeTab === "bookings"
               ? "bg-blue-600 text-white"
               : "border"
@@ -323,10 +352,25 @@ function AdminDashboard() {
         >
           Bookings
         </button>
+        <button
+          onClick={() => setActiveTab("approvals")}
+          className={`min-h-[44px] min-w-[44px] rounded-lg px-4 py-2 ${
+            activeTab === "approvals"
+              ? "bg-blue-600 text-white"
+              : "border"
+          }`}
+        >
+          Pending Approvals
+          {stats && stats.pending_bookings > 0 && (
+            <span className="ml-2 inline-flex min-h-[20px] min-w-[20px] items-center justify-center rounded-full bg-yellow-400 px-1.5 text-xs font-bold text-white">
+              {stats.pending_bookings}
+            </span>
+          )}
+        </button>
       </div>
 
       {stats && (
-        <div className="mb-8 grid gap-4 md:grid-cols-5">
+        <div className="mb-8 grid gap-4 md:grid-cols-6">
 
           <div className="rounded-xl border bg-white p-5">
             <p className="text-sm text-gray-600">
@@ -361,6 +405,15 @@ function AdminDashboard() {
             </p>
             <p className="mt-2 text-3xl font-bold">
               {stats.active_bookings}
+            </p>
+          </div>
+
+          <div className="rounded-xl border bg-white p-5">
+            <p className="text-sm text-gray-600">
+              Pending Approvals
+            </p>
+            <p className="mt-2 text-3xl font-bold">
+              {stats.pending_bookings}
             </p>
           </div>
 
@@ -401,13 +454,13 @@ function AdminDashboard() {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 required
-                className="rounded-lg border px-4 py-3"
+                className="rounded-lg border px-4 py-3 min-h-[44px]"
               />
 
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="rounded-lg border px-4 py-3"
+                className="rounded-lg border px-4 py-3 min-h-[44px]"
               >
                 {categories.length === 0 && (
                   <option value="">No categories</option>
@@ -426,10 +479,10 @@ function AdminDashboard() {
                 onChange={(e) => setQuantity(parseInt(e.target.value))}
                 min="1"
                 required
-                className="rounded-lg border px-4 py-3"
+                className="rounded-lg border px-4 py-3 min-h-[44px]"
               />
 
-              <label className="flex flex-col justify-center rounded-lg border px-4 py-3 text-sm">
+              <label className="flex flex-col justify-center rounded-lg border px-4 py-3 text-sm min-h-[44px]">
                 <span className="mb-1 text-gray-600">
                   Product photo
                 </span>
@@ -443,7 +496,7 @@ function AdminDashboard() {
 
               <button
                 type="submit"
-                className="rounded-lg bg-blue-600 px-4 py-3 font-semibold text-white hover:bg-blue-700"
+                className="min-h-[44px] min-w-[44px] rounded-lg bg-blue-600 px-4 py-3 font-semibold text-white hover:bg-blue-700"
               >
                 {editingId ? "Update" : "Add"} Resource
               </button>
@@ -454,7 +507,7 @@ function AdminDashboard() {
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               required
-              className="mt-4 w-full rounded-lg border px-4 py-3"
+              className="mt-4 w-full rounded-lg border px-4 py-3 min-h-[44px]"
               rows="3"
             />
 
@@ -474,7 +527,7 @@ function AdminDashboard() {
               <button
                 type="button"
                 onClick={resetForm}
-                className="mt-4 rounded-lg border border-gray-400 px-4 py-2 text-gray-600"
+                className="mt-4 min-h-[44px] min-w-[44px] rounded-lg border border-gray-400 px-4 py-2 text-gray-600"
               >
                 Cancel Edit
               </button>
@@ -530,7 +583,7 @@ function AdminDashboard() {
                   <div className="flex flex-wrap gap-2">
                     <button
                       onClick={() => toggleAvailability(resource)}
-                      className={`rounded-lg px-3 py-1 text-xs ${
+                      className={`min-h-[44px] min-w-[44px] rounded-lg px-3 py-1 text-xs ${
                         resource.is_active
                           ? "bg-yellow-100 text-yellow-700"
                           : "bg-green-100 text-green-700"
@@ -541,14 +594,14 @@ function AdminDashboard() {
 
                     <button
                       onClick={() => editResource(resource)}
-                      className="rounded-lg bg-blue-600 px-3 py-1 text-xs text-white"
+                      className="min-h-[44px] min-w-[44px] rounded-lg bg-blue-600 px-3 py-1 text-xs text-white"
                     >
                       Edit
                     </button>
 
                     <button
                       onClick={() => deleteResource(resource.id)}
-                      className="rounded-lg bg-red-600 px-3 py-1 text-xs text-white"
+                      className="min-h-[44px] min-w-[44px] rounded-lg bg-red-600 px-3 py-1 text-xs text-white"
                     >
                       Delete
                     </button>
@@ -576,11 +629,11 @@ function AdminDashboard() {
               value={newCategory}
               onChange={(e) => setNewCategory(e.target.value)}
               required
-              className="flex-1 rounded-lg border px-4 py-3"
+              className="flex-1 rounded-lg border px-4 py-3 min-h-[44px]"
             />
             <button
               type="submit"
-              className="rounded-lg bg-blue-600 px-4 py-3 font-semibold text-white hover:bg-blue-700"
+              className="min-h-[44px] min-w-[44px] rounded-lg bg-blue-600 px-4 py-3 font-semibold text-white hover:bg-blue-700"
             >
               Add Category
             </button>
@@ -600,7 +653,7 @@ function AdminDashboard() {
                   <span className="font-bold">{cat.name}</span>
                   <button
                     onClick={() => deleteCategory(cat.id)}
-                    className="rounded-lg bg-red-600 px-3 py-1 text-xs text-white hover:bg-red-700"
+                    className="min-h-[44px] min-w-[44px] rounded-lg bg-red-600 px-3 py-1 text-xs text-white hover:bg-red-700"
                   >
                     Delete
                   </button>
@@ -641,7 +694,7 @@ function AdminDashboard() {
                           onChange={(e) =>
                             updateUser(u.id, { role: e.target.value })
                           }
-                          className="rounded border px-2 py-1 text-sm"
+                          className="min-h-[44px] rounded border px-2 py-1 text-sm"
                         >
                           <option value="user">User</option>
                           <option value="admin">Admin</option>
@@ -651,7 +704,7 @@ function AdminDashboard() {
                         <button
                           onClick={() => deleteUser(u.id)}
                           disabled={u.id === currentUser?.id}
-                          className="rounded-lg bg-red-600 px-3 py-1 text-xs text-white hover:bg-red-700 disabled:opacity-50"
+                          className="min-h-[44px] min-w-[44px] rounded-lg bg-red-600 px-3 py-1 text-xs text-white hover:bg-red-700 disabled:opacity-50"
                         >
                           Delete
                         </button>
@@ -710,23 +763,90 @@ function AdminDashboard() {
                           onChange={(e) =>
                             updateBooking(b.id, e.target.value)
                           }
-                          className="rounded border px-2 py-1 text-sm"
+                          className="min-h-[44px] rounded border px-2 py-1 text-sm"
                         >
                           <option value="active">Active</option>
+                          <option value="pending">Pending</option>
                           <option value="cancelled">Cancelled</option>
                           <option value="completed">Completed</option>
+                          <option value="rejected">Rejected</option>
                         </select>
                       </td>
                       <td className="px-4 py-2">
                         <button
                           onClick={() => deleteBooking(b.id)}
-                          className="rounded-lg bg-red-600 px-3 py-1 text-xs text-white hover:bg-red-700"
+                          className="min-h-[44px] min-w-[44px] rounded-lg bg-red-600 px-3 py-1 text-xs text-white hover:bg-red-700"
                         >
                           Delete
                         </button>
                       </td>
                     </tr>
                   ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      )}
+
+      {activeTab === "approvals" && (
+        <div>
+          <h2 className="mb-4 text-xl font-bold">Pending Approvals</h2>
+
+          {bookings.filter((b) => b.status === "pending").length === 0 ? (
+            <p className="text-gray-600">No pending bookings to approve.</p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full border-collapse">
+                <thead>
+                  <tr className="border-b">
+                    <th className="px-4 py-2 text-left">ID</th>
+                    <th className="px-4 py-2 text-left">User</th>
+                    <th className="px-4 py-2 text-left">Dates</th>
+                    <th className="px-4 py-2 text-left">Items</th>
+                    <th className="px-4 py-2 text-left">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {bookings
+                    .filter((b) => b.status === "pending")
+                    .map((b) => (
+                      <tr key={b.id} className="border-b">
+                        <td className="px-4 py-2">{b.id}</td>
+                        <td className="px-4 py-2">{b.user_name}</td>
+                        <td className="px-4 py-2">
+                          {b.start_date}
+                          {b.start_time ? ` ${b.start_time}` : ""} →{" "}
+                          {b.end_date}
+                          {b.end_time ? ` ${b.end_time}` : ""}
+                        </td>
+                        <td className="px-4 py-2">
+                          <ul className="text-sm">
+                            {b.items.map((item) => (
+                              <li key={item.id}>
+                                {item.resource_name} × {item.quantity}
+                              </li>
+                            ))}
+                          </ul>
+                        </td>
+                        <td className="px-4 py-2">
+                          <div className="flex gap-2">
+                            <button
+                              onClick={() => approveBooking(b.id)}
+                              className="min-h-[44px] min-w-[44px] rounded-lg bg-green-600 px-3 py-1 text-xs text-white hover:bg-green-700"
+                            >
+                              Approve
+                            </button>
+                            <button
+                              onClick={() => rejectBooking(b.id)}
+                              className="min-h-[44px] min-w-[44px] rounded-lg bg-red-600 px-3 py-1 text-xs text-white hover:bg-red-700"
+                            >
+                              Reject
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
                 </tbody>
               </table>
             </div>

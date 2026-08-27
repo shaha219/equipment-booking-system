@@ -1,6 +1,6 @@
 function ResourceCard({
   resource,
-  onAddToCart,
+  onAddToReserve,
   onReserve,
 }) {
   const icon =
@@ -53,17 +53,17 @@ function ResourceCard({
 
         <div className="flex gap-2">
           <button
-            onClick={() => onAddToCart(resource)}
+            onClick={() => onAddToReserve(resource)}
             disabled={outOfStock}
-            className="flex-1 rounded-lg bg-slate-100 px-4 py-2 font-semibold text-blue-700 hover:bg-slate-200 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-400"
+            className="flex-1 min-h-[44px] min-w-[44px] rounded-lg bg-slate-100 px-2 py-2 text-sm font-semibold text-blue-700 hover:bg-slate-200 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-400 sm:px-4 sm:text-base"
           >
-            {outOfStock ? "Unavailable" : "Add to Cart"}
+            {outOfStock ? "Unavailable" : "Add to Reserve"}
           </button>
 
           <button
             onClick={() => onReserve(resource)}
             disabled={outOfStock}
-            className="flex-1 rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-gray-400"
+            className="flex-1 min-h-[44px] min-w-[44px] rounded-lg bg-blue-600 px-2 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-gray-400 sm:px-4 sm:text-base"
           >
             {outOfStock ? "Unavailable" : "Reserve"}
           </button>

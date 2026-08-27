@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import ResourceCard from "../components/ResourceCard";
 import ResourceFilter from "../components/ResourceFilter";
-import CartModal from "../components/CartModal";
+import ReserveModal from "../components/ReserveModal";
 import api from "../services/api";
 
 function Catalog() {
@@ -9,9 +9,11 @@ function Catalog() {
   const [categories, setCategories] = useState([]);
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all");
-  const [cart, setCart] = useState([]);
-  const [showCart, setShowCart] = useState(false);
+  const [reserve, setReserve] = useState([]);
+  const [showReserve, setShowReserve] = useState(false);
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [toast, setToast] = useState(null);
 
   useEffect(() => {
     async function loadData() {
@@ -25,6 +27,8 @@ function Catalog() {
         setCategories(categoriesRes.data);
       } catch {
         setError("Could not load resources.");
+      } finally {
+        setLoading(false);
       }
     }
 
@@ -49,8 +53,13 @@ function Catalog() {
     });
   }, [resources, search, category]);
 
-  function addToCart(resource) {
-    setCart((prev) => {
+  function showToast(message, type = "success") {
+    setToast({ message, type });
+    setTimeout(() => setToast(null), 3000);
+  }
+
+  function addToReserve(resource) {
+    setReserve((prev) => {
       const existing = prev.find((item) => item.id === resource.id);
 
       if (existing) {
@@ -74,31 +83,36 @@ function Catalog() {
   }
 
   function reserveNow(resource) {
-    addToCart(resource);
-    setShowCart(true);
+    addToReserve(resource);
+    setShowReserve(true);
   }
 
-  async function submitCart(data) {
+  async function submitReserve(data) {
     try {
-      await api.post("/bookings", data);
+      const response = await api.post("/bookings", data);
 
-      alert("Reservation created successfully.");
+      if (response.data.status === "pending") {
+        showToast("Your reservation request has been submitted and is awaiting admin approval.");
+      } else {
+        showToast("Reservation created successfully.");
+      }
 
-      setCart([]);
-      setShowCart(false);
+      setReserve([]);
+      setShowReserve(false);
     } catch (error) {
-      alert(
+      showToast(
         error.response?.data?.detail ||
-          "Could not create reservation."
+          "Could not create reservation.",
+        "error"
       );
     }
   }
 
-  const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+  const reserveCount = reserve.reduce((sum, item) => sum + item.quantity, 0);
 
   return (
-    <main className="mx-auto max-w-7xl px-6 py-12">
-      <div className="mb-8 flex items-start justify-between gap-4">
+    <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12">
+      <div className="mb-8 flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-3xl font-bold">
             Resource Catalog
@@ -110,10 +124,10 @@ function Catalog() {
         </div>
 
         <button
-          onClick={() => setShowCart(true)}
-          className="rounded-lg border border-blue-600 px-4 py-2 font-semibold text-blue-600 hover:bg-blue-50"
+          onClick={() => setShowReserve(true)}
+          className="w-full min-h-[44px] rounded-lg border border-blue-600 px-3 py-2 text-sm font-semibold text-blue-600 hover:bg-blue-50 sm:w-auto sm:px-4 sm:text-base"
         >
-          Cart ({cartCount})
+          Reserve ({reserveCount})
         </button>
       </div>
 
@@ -131,23 +145,94 @@ function Catalog() {
         </p>
       )}
 
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {filteredResources.map((resource) => (
-          <ResourceCard
-            key={resource.id}
-            resource={resource}
-            onAddToCart={addToCart}
-            onReserve={reserveNow}
-          />
-        ))}
-      </div>
+      {toast && (
+        <p
+          className={`mb-6 rounded-lg p-4 ${
+            toast.type === "error"
+              ? "bg-red-100 text-red-700"
+              : "bg-green-100 text-green-700"
+          }`}
+        >
+          {toast.message}
+        </p>
+      )}
 
-      {showCart && (
-        <CartModal
-          cart={cart}
-          setCart={setCart}
-          onClose={() => setShowCart(false)}
-          onSubmit={submitCart}
+      {!loading && !error && resources.length > 0 && (
+        <p className="mb-4 text-sm text-gray-500">
+          Showing {filteredResources.length} of {resources.length} resources
+        </p>
+      )}
+
+      {loading ? (
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <div
+              key={i}
+              className="rounded-xl border bg-white p-5"
+            >
+              <div className="mb-3 h-40 rounded-lg bg-gray-200 animate-skeleton" />
+
+              <div className="mb-2 h-5 w-2/3 rounded bg-gray-200 animate-skeleton" />
+
+              <div className="mb-1 h-4 w-full rounded bg-gray-200 animate-skeleton" />
+
+              <div className="mb-4 h-4 w-3/4 rounded bg-gray-200 animate-skeleton" />
+
+              <div className="flex gap-2">
+                <div className="h-10 w-24 rounded-lg bg-gray-200 animate-skeleton" />
+
+                <div className="h-10 w-24 rounded-lg bg-gray-200 animate-skeleton" />
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <>
+          {!error && filteredResources.length === 0 && resources.length > 0 && (
+            <div className="rounded-xl border bg-white p-10 text-center">
+              <p className="text-lg font-semibold text-gray-700">
+                No resources match your filters
+              </p>
+
+              <p className="mt-2 text-sm text-gray-500">
+                Try adjusting your search or{" "}
+                <button
+                  onClick={() => {
+                    setSearch("");
+                    setCategory("all");
+                  }}
+                  className="underline text-blue-600 hover:text-blue-800"
+                >
+                  clear all filters
+                </button>
+              </p>
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {filteredResources.map((resource, index) => (
+              <div
+                key={resource.id}
+                className="animate-fade-in"
+                style={{ animationDelay: `${index * 50}ms` }}
+              >
+                <ResourceCard
+                  resource={resource}
+                  onAddToReserve={addToReserve}
+                  onReserve={reserveNow}
+                />
+              </div>
+            ))}
+          </div>
+        </>
+      )}
+
+      {showReserve && (
+        <ReserveModal
+          reserve={reserve}
+          setReserve={setReserve}
+          onClose={() => setShowReserve(false)}
+          onSubmit={submitReserve}
         />
       )}
     </main>
