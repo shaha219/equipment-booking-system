@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/useAuth";
 
 function Register() {
   const { register } = useAuth();
@@ -26,7 +26,7 @@ function Register() {
   }
 
   return (
-    <main className="mx-auto max-w-md px-6 py-16">
+    <main className="mx-auto max-w-md px-4 py-10 sm:px-6 sm:py-16">
       <h1 className="mb-6 text-3xl font-bold">Create account</h1>
 
       {error && (
@@ -42,7 +42,7 @@ function Register() {
           value={name}
           onChange={(event) => setName(event.target.value)}
           required
-          className="w-full rounded-lg border p-3"
+          className="w-full rounded-lg border p-3 min-h-[44px]"
         />
 
         <input
@@ -51,7 +51,7 @@ function Register() {
           value={email}
           onChange={(event) => setEmail(event.target.value)}
           required
-          className="w-full rounded-lg border p-3"
+          className="w-full rounded-lg border p-3 min-h-[44px]"
         />
 
         <input
@@ -61,22 +61,31 @@ function Register() {
           onChange={(event) => setPassword(event.target.value)}
           required
           minLength={6}
-          className="w-full rounded-lg border p-3"
+          className="w-full rounded-lg border p-3 min-h-[44px]"
         />
 
-        <button className="w-full rounded-lg bg-blue-600 p-3 text-white">
+        <button className="w-full min-h-[44px] min-w-[44px] rounded-lg bg-blue-600 p-3 text-white">
           Register
         </button>
       </form>
 
       <p className="mt-5">
         Already registered?{" "}
-        <Link to="/login" className="text-blue-600">
+        <Link to="/login" className="inline-flex min-h-[44px] items-center text-blue-600">
           Login
         </Link>
+      </p>
+
+      <p className="mt-2 text-center text-sm">
+        Register as an{" "}
+        <Link to="/register/admin" className="inline-flex min-h-[44px] items-center text-blue-600">
+          admin
+        </Link>
+        ?
       </p>
     </main>
   );
 }
 
 export default Register;
+
