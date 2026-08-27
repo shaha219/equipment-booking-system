@@ -1,7 +1,4 @@
-import {
-  useEffect,
-  useState,
-} from "react";
+import { useEffect, useState } from "react";
 
 import api from "../services/api";
 
@@ -31,22 +28,16 @@ function AdminDashboard() {
 
   const { user: currentUser } = useAuth();
 
-
   async function loadData() {
     try {
-      const [
-        resourcesRes,
-        usersRes,
-        bookingsRes,
-        statsRes,
-        categoriesRes,
-      ] = await Promise.all([
-        api.get("/resources"),
-        api.get("/admin/users"),
-        api.get("/admin/bookings"),
-        api.get("/admin/dashboard"),
-        api.get("/categories"),
-      ]);
+      const [resourcesRes, usersRes, bookingsRes, statsRes, categoriesRes] =
+        await Promise.all([
+          api.get("/resources"),
+          api.get("/admin/users"),
+          api.get("/admin/bookings"),
+          api.get("/admin/dashboard"),
+          api.get("/categories"),
+        ]);
 
       setResources(resourcesRes.data);
       setUsers(usersRes.data);
@@ -58,20 +49,15 @@ function AdminDashboard() {
         setCategory(categoriesRes.data[0].name);
       }
     } catch (error) {
-      setError(
-        error.response?.data?.detail ||
-        "Could not load data."
-      );
+      setError(error.response?.data?.detail || "Could not load data.");
     }
   }
-
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     loadData();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
 
   async function submitResource(event) {
     event.preventDefault();
@@ -88,10 +74,7 @@ function AdminDashboard() {
       let resourceId = editingId;
 
       if (editingId) {
-        await api.put(
-          `/resources/${editingId}`,
-          payload
-        );
+        await api.put(`/resources/${editingId}`, payload);
       } else {
         const response = await api.post("/resources", payload);
         resourceId = response.data.id;
@@ -101,27 +84,19 @@ function AdminDashboard() {
         const formData = new FormData();
         formData.append("file", imageFile);
 
-        await api.post(
-          `/resources/${resourceId}/image`,
-          formData,
-          {
-            headers: {
-              "Content-Type": "multipart/form-data",
-            },
-          }
-        );
+        await api.post(`/resources/${resourceId}/image`, formData, {
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
+        });
       }
 
       resetForm();
       await loadData();
     } catch (error) {
-      setError(
-        error.response?.data?.detail ||
-        "Could not save resource."
-      );
+      setError(error.response?.data?.detail || "Could not save resource.");
     }
   }
-
 
   function editResource(resource) {
     setEditingId(resource.id);
@@ -134,10 +109,9 @@ function AdminDashboard() {
     setError("");
   }
 
-
   function resetForm() {
     setEditingId(null);
-    
+
     setName("");
     setDescription("");
     setQuantity(1);
@@ -147,7 +121,6 @@ function AdminDashboard() {
     setError("");
   }
 
-
   async function deleteResource(id) {
     if (!window.confirm("Delete this resource?")) return;
 
@@ -155,13 +128,9 @@ function AdminDashboard() {
       await api.delete(`/resources/${id}`);
       await loadData();
     } catch (error) {
-      setError(
-        error.response?.data?.detail ||
-        "Could not delete resource."
-      );
+      setError(error.response?.data?.detail || "Could not delete resource.");
     }
   }
-
 
   async function toggleAvailability(resource) {
     try {
@@ -172,17 +141,15 @@ function AdminDashboard() {
           params: {
             available: !resource.is_active,
           },
-        }
+        },
       );
       await loadData();
     } catch (error) {
       setError(
-        error.response?.data?.detail ||
-        "Could not update availability."
+        error.response?.data?.detail || "Could not update availability.",
       );
     }
   }
-
 
   async function addCategory(event) {
     event.preventDefault();
@@ -197,13 +164,9 @@ function AdminDashboard() {
       setNewCategory("");
       await loadData();
     } catch (error) {
-      setError(
-        error.response?.data?.detail ||
-        "Could not add category."
-      );
+      setError(error.response?.data?.detail || "Could not add category.");
     }
   }
-
 
   async function deleteCategory(id) {
     if (!window.confirm("Delete this category?")) return;
@@ -212,26 +175,18 @@ function AdminDashboard() {
       await api.delete(`/categories/${id}`);
       await loadData();
     } catch (error) {
-      setError(
-        error.response?.data?.detail ||
-        "Could not delete category."
-      );
+      setError(error.response?.data?.detail || "Could not delete category.");
     }
   }
-
 
   async function updateUser(id, updates) {
     try {
       await api.put(`/admin/users/${id}`, updates);
       await loadData();
     } catch (error) {
-      setError(
-        error.response?.data?.detail ||
-        "Could not update user."
-      );
+      setError(error.response?.data?.detail || "Could not update user.");
     }
   }
-
 
   async function deleteUser(id) {
     if (!window.confirm("Delete this user?")) return;
@@ -240,26 +195,18 @@ function AdminDashboard() {
       await api.delete(`/admin/users/${id}`);
       await loadData();
     } catch (error) {
-      setError(
-        error.response?.data?.detail ||
-        "Could not delete user."
-      );
+      setError(error.response?.data?.detail || "Could not delete user.");
     }
   }
-
 
   async function updateBooking(id, status) {
     try {
       await api.patch(`/admin/bookings/${id}`, { status });
       await loadData();
     } catch (error) {
-      setError(
-        error.response?.data?.detail ||
-        "Could not update booking."
-      );
+      setError(error.response?.data?.detail || "Could not update booking.");
     }
   }
-
 
   async function deleteBooking(id) {
     if (!window.confirm("Delete this booking?")) return;
@@ -268,26 +215,18 @@ function AdminDashboard() {
       await api.delete(`/admin/bookings/${id}`);
       await loadData();
     } catch (error) {
-      setError(
-        error.response?.data?.detail ||
-        "Could not delete booking."
-      );
+      setError(error.response?.data?.detail || "Could not delete booking.");
     }
   }
-
 
   async function approveBooking(id) {
     try {
       await api.post(`/admin/bookings/${id}/approve`);
       await loadData();
     } catch (error) {
-      setError(
-        error.response?.data?.detail ||
-        "Could not approve booking."
-      );
+      setError(error.response?.data?.detail || "Could not approve booking.");
     }
   }
-
 
   async function rejectBooking(id) {
     if (!window.confirm("Reject this booking?")) return;
@@ -296,28 +235,19 @@ function AdminDashboard() {
       await api.post(`/admin/bookings/${id}/reject`);
       await loadData();
     } catch (error) {
-      setError(
-        error.response?.data?.detail ||
-        "Could not reject booking."
-      );
+      setError(error.response?.data?.detail || "Could not reject booking.");
     }
   }
 
-
   return (
     <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
-
-      <h1 className="mb-8 text-3xl font-bold">
-        Admin Dashboard
-      </h1>
+      <h1 className="mb-8 text-3xl font-bold">Admin Dashboard</h1>
 
       <div className="mb-6 flex flex-wrap gap-2">
         <button
           onClick={() => setActiveTab("resources")}
           className={`min-h-[44px] min-w-[44px] rounded-lg px-4 py-2 ${
-            activeTab === "resources"
-              ? "bg-blue-600 text-white"
-              : "border"
+            activeTab === "resources" ? "bg-blue-600 text-white" : "border"
           }`}
         >
           Resources
@@ -325,9 +255,7 @@ function AdminDashboard() {
         <button
           onClick={() => setActiveTab("categories")}
           className={`min-h-[44px] min-w-[44px] rounded-lg px-4 py-2 ${
-            activeTab === "categories"
-              ? "bg-blue-600 text-white"
-              : "border"
+            activeTab === "categories" ? "bg-blue-600 text-white" : "border"
           }`}
         >
           Categories
@@ -335,9 +263,7 @@ function AdminDashboard() {
         <button
           onClick={() => setActiveTab("users")}
           className={`min-h-[44px] min-w-[44px] rounded-lg px-4 py-2 ${
-            activeTab === "users"
-              ? "bg-blue-600 text-white"
-              : "border"
+            activeTab === "users" ? "bg-blue-600 text-white" : "border"
           }`}
         >
           Users
@@ -345,9 +271,7 @@ function AdminDashboard() {
         <button
           onClick={() => setActiveTab("bookings")}
           className={`min-h-[44px] min-w-[44px] rounded-lg px-4 py-2 ${
-            activeTab === "bookings"
-              ? "bg-blue-600 text-white"
-              : "border"
+            activeTab === "bookings" ? "bg-blue-600 text-white" : "border"
           }`}
         >
           Bookings
@@ -355,9 +279,7 @@ function AdminDashboard() {
         <button
           onClick={() => setActiveTab("approvals")}
           className={`min-h-[44px] min-w-[44px] rounded-lg px-4 py-2 ${
-            activeTab === "approvals"
-              ? "bg-blue-600 text-white"
-              : "border"
+            activeTab === "approvals" ? "bg-blue-600 text-white" : "border"
           }`}
         >
           Pending Approvals
@@ -371,73 +293,46 @@ function AdminDashboard() {
 
       {stats && (
         <div className="mb-8 grid gap-4 md:grid-cols-6">
-
           <div className="rounded-xl border bg-white p-5">
-            <p className="text-sm text-gray-600">
-              Total Users
-            </p>
-            <p className="mt-2 text-3xl font-bold">
-              {stats.users}
-            </p>
+            <p className="text-sm text-gray-600">Total Users</p>
+            <p className="mt-2 text-3xl font-bold">{stats.users}</p>
           </div>
 
           <div className="rounded-xl border bg-white p-5">
-            <p className="text-sm text-gray-600">
-              Resources
-            </p>
-            <p className="mt-2 text-3xl font-bold">
-              {stats.resources}
-            </p>
+            <p className="text-sm text-gray-600">Resources</p>
+            <p className="mt-2 text-3xl font-bold">{stats.resources}</p>
           </div>
 
           <div className="rounded-xl border bg-white p-5">
-            <p className="text-sm text-gray-600">
-              Total Bookings
-            </p>
-            <p className="mt-2 text-3xl font-bold">
-              {stats.bookings}
-            </p>
+            <p className="text-sm text-gray-600">Total Bookings</p>
+            <p className="mt-2 text-3xl font-bold">{stats.bookings}</p>
           </div>
 
           <div className="rounded-xl border bg-white p-5">
-            <p className="text-sm text-gray-600">
-              Active Bookings
-            </p>
-            <p className="mt-2 text-3xl font-bold">
-              {stats.active_bookings}
-            </p>
+            <p className="text-sm text-gray-600">Active Bookings</p>
+            <p className="mt-2 text-3xl font-bold">{stats.active_bookings}</p>
           </div>
 
           <div className="rounded-xl border bg-white p-5">
-            <p className="text-sm text-gray-600">
-              Pending Approvals
-            </p>
-            <p className="mt-2 text-3xl font-bold">
-              {stats.pending_bookings}
-            </p>
+            <p className="text-sm text-gray-600">Pending Approvals</p>
+            <p className="mt-2 text-3xl font-bold">{stats.pending_bookings}</p>
           </div>
 
           <div className="rounded-xl border bg-white p-5">
-            <p className="text-sm text-gray-600">
-              Available Resources
-            </p>
+            <p className="text-sm text-gray-600">Available Resources</p>
             <p className="mt-2 text-3xl font-bold">
               {stats.available_resources}
             </p>
           </div>
-
         </div>
       )}
 
       {error && (
-        <p className="mb-6 rounded-lg bg-red-100 p-4 text-red-700">
-          {error}
-        </p>
+        <p className="mb-6 rounded-lg bg-red-100 p-4 text-red-700">{error}</p>
       )}
 
       {activeTab === "resources" && (
         <>
-
           <form
             onSubmit={submitResource}
             className="mb-8 rounded-xl border bg-white p-6"
@@ -447,7 +342,6 @@ function AdminDashboard() {
             </h2>
 
             <div className="grid gap-4 md:grid-cols-2">
-
               <input
                 type="text"
                 placeholder="Resource name"
@@ -483,9 +377,7 @@ function AdminDashboard() {
               />
 
               <label className="flex flex-col justify-center rounded-lg border px-4 py-3 text-sm min-h-[44px]">
-                <span className="mb-1 text-gray-600">
-                  Product photo
-                </span>
+                <span className="mb-1 text-gray-600">Product photo</span>
                 <input
                   type="file"
                   accept="image/*"
@@ -535,9 +427,7 @@ function AdminDashboard() {
           </form>
 
           <div>
-            <h2 className="mb-4 text-xl font-bold">
-              Resources
-            </h2>
+            <h2 className="mb-4 text-xl font-bold">Resources</h2>
 
             <div className="space-y-3">
               {resources.map((resource) => (
@@ -555,9 +445,7 @@ function AdminDashboard() {
                     )}
 
                     <div>
-                      <h3 className="font-bold">
-                        {resource.name}
-                      </h3>
+                      <h3 className="font-bold">{resource.name}</h3>
                       <p className="text-sm text-gray-600">
                         {resource.category}
                       </p>
@@ -570,9 +458,7 @@ function AdminDashboard() {
                       </p>
                       <p
                         className={`mt-1 text-xs font-semibold ${
-                          resource.is_active
-                            ? "text-green-600"
-                            : "text-red-600"
+                          resource.is_active ? "text-green-600" : "text-red-600"
                         }`}
                       >
                         {resource.is_active ? "Listed" : "Unlisted"}
@@ -615,9 +501,7 @@ function AdminDashboard() {
 
       {activeTab === "categories" && (
         <div>
-          <h2 className="mb-4 text-xl font-bold">
-            Categories
-          </h2>
+          <h2 className="mb-4 text-xl font-bold">Categories</h2>
 
           <form
             onSubmit={addCategory}
@@ -641,9 +525,7 @@ function AdminDashboard() {
 
           <div className="space-y-3">
             {categories.length === 0 ? (
-              <p className="text-gray-600">
-                No categories yet.
-              </p>
+              <p className="text-gray-600">No categories yet.</p>
             ) : (
               categories.map((cat) => (
                 <div
@@ -753,16 +635,13 @@ function AdminDashboard() {
                       </td>
                       <td className="px-4 py-2">
                         {b.start_date}
-                        {b.start_time ? ` ${b.start_time}` : ""} →{" "}
-                        {b.end_date}
+                        {b.start_time ? ` ${b.start_time}` : ""} → {b.end_date}
                         {b.end_time ? ` ${b.end_time}` : ""}
                       </td>
                       <td className="px-4 py-2">
                         <select
                           value={b.status}
-                          onChange={(e) =>
-                            updateBooking(b.id, e.target.value)
-                          }
+                          onChange={(e) => updateBooking(b.id, e.target.value)}
                           className="min-h-[44px] rounded border px-2 py-1 text-sm"
                         >
                           <option value="active">Active</option>
